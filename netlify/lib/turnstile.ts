@@ -48,8 +48,28 @@ export async function verifyTurnstile(
     console.error(`[turnstile] siteverify unavailable: ${(error as Error)?.name ?? "error"}; lead accepted`);
     return true;
   }
-  if (result?.success === true) return true;
+  if (result?.success === true) {
+    const problem = tokenOriginProblem(result);
+    if (!problem) return true;
+    console.warn(`[turnstile] token refused: ${problem}`);
+    return false;
+  }
   const codes = Array.isArray(result?.["error-codes"]) ? result["error-codes"].join(",") : "";
   console.warn(`[turnstile] token refused: ${codes || "no error codes"}`);
   return false;
+}
+
+// Where the token was solved. Cloudflare only issues tokens on the widget's own hostnames,
+// so this is defence in depth (Cloudflare's docs recommend it): a token solved anywhere
+// outside skywindowdesign.com and its subdomains (www., go.) is refused.
+export const TURNSTILE_DOMAIN = "skywindowdesign.com";
+
+/** Why a token Cloudflare accepted still doesn't count here, or null when it does. */
+export function tokenOriginProblem(result: unknown): string | null {
+  const { hostname } = (result ?? {}) as { hostname?: unknown };
+  const host = typeof hostname === "string" ? hostname.toLowerCase() : "";
+  if (host !== TURNSTILE_DOMAIN && !host.endsWith(`.${TURNSTILE_DOMAIN}`)) {
+    return `unexpected hostname ${JSON.stringify(host.slice(0, 100) || "(none)")}`;
+  }
+  return null;
 }
