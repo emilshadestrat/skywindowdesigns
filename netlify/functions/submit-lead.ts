@@ -101,7 +101,10 @@ export const handler = async (event: FunctionEvent): Promise<FunctionResponse> =
 
   // Timing check — a form submitted faster than a human could fill it out is
   // treated the same as the honeypot case: accept quietly, don't forward to GHL.
-  if (!data.formLoadedAt || Date.now() - data.formLoadedAt < MIN_SUBMIT_MS) {
+  // formLoadedAt comes from the browser's clock. A browser clock running ahead of ours gives a
+  // negative time, which says nothing about speed: only 0..MIN counts as too fast.
+  const elapsedMs = data.formLoadedAt ? Date.now() - data.formLoadedAt : undefined;
+  if (elapsedMs === undefined || (elapsedMs >= 0 && elapsedMs < MIN_SUBMIT_MS)) {
     console.warn("submit-lead: submission rejected for suspicious timing, discarding silently");
     return { statusCode: 200, body: JSON.stringify({ ok: true }) };
   }
