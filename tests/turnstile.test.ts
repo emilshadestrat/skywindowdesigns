@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SITEVERIFY_URL, TURNSTILE_FIELD, verifyTurnstile } from "../netlify/lib/turnstile";
 import { handler } from "../netlify/functions/submit-lead";
 import { turnstileSiteKey } from "../client/src/hooks/useTurnstile";
+import { tokenOriginProblem } from "../netlify/lib/turnstile";
 
 const env = { TURNSTILE_SECRET_KEY: "test-secret-not-real" };
 
@@ -27,7 +28,7 @@ describe("verifyTurnstile", () => {
   });
 
   it("refuses missing or oversized tokens without calling Cloudflare", async () => {
-    const { fetcher } = cloudflare({ success: true });
+    const { fetcher } = cloudflare({ success: true, hostname: "www.skywindowdesign.com" });
     for (const token of [undefined, "", 42, "x".repeat(2049)]) {
       expect(await verifyTurnstile(token, "1.2.3.4", { fetcher, env })).toBe(false);
     }
@@ -35,7 +36,7 @@ describe("verifyTurnstile", () => {
   });
 
   it("accepts a token Cloudflare accepts, sent with the secret and the visitor IP", async () => {
-    const { calls, fetcher } = cloudflare({ success: true });
+    const { calls, fetcher } = cloudflare({ success: true, hostname: "www.skywindowdesign.com" });
     expect(await verifyTurnstile("token-1", "1.2.3.4", { fetcher, env })).toBe(true);
     expect(calls[0].url).toBe(SITEVERIFY_URL);
     expect(Object.fromEntries(calls[0].body)).toEqual({ secret: "test-secret-not-real", response: "token-1", remoteip: "1.2.3.4" });
@@ -94,7 +95,7 @@ describe("submit-lead Turnstile check", () => {
   });
 
   it("passes an accepted lead on to GHL without the token, checked with the visitor IP", async () => {
-    siteverifyAnswer = { success: true };
+    siteverifyAnswer = { success: true, hostname: "www.skywindowdesign.com" };
     const res = await post();
     expect(res.statusCode).toBe(200);
     const [, verify] = fetchMock.mock.calls.find(([url]) => url === SITEVERIFY_URL)!;
@@ -125,5 +126,21 @@ describe("Turnstile on the forms", () => {
       expect(source, file).toContain("turnstile.reset();");
       expect(source, file).toContain("if (submitting) return;");
     }
+  });
+});
+
+describe("Turnstile token origin", () => {
+  it("accepts tokens solved on skywindowdesign.com, www. or go.", () => {
+    for (const hostname of ["skywindowdesign.com", "www.skywindowdesign.com", "go.skywindowdesign.com", "WWW.SKYWINDOWDESIGN.COM"]) {
+      expect(tokenOriginProblem({ success: true, hostname })).toBeNull();
+    }
+  });
+
+  it("refuses tokens Cloudflare accepted on any other host, or with no hostname", async () => {
+    for (const hostname of ["evil.example", "skywindowdesign.com.evil.example", "notskywindowdesign.com", undefined]) {
+      expect(tokenOriginProblem({ success: true, hostname })).toMatch(/unexpected hostname/);
+    }
+    const { fetcher } = cloudflare({ success: true, hostname: "evil.example" });
+    expect(await verifyTurnstile("token-1", "203.0.113.1", { fetcher, env: { TURNSTILE_SECRET_KEY: "test-secret-not-real" } })).toBe(false);
   });
 });

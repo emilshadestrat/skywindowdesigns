@@ -84,3 +84,18 @@ describe("submit-lead Project Details custom field", () => {
     expect(upsert()).not.toHaveProperty("customFields");
   });
 });
+
+describe("submit-lead fill-time check and the browser's clock", () => {
+  it("sends the lead when the browser's clock runs ahead of the server's", async () => {
+    // Filled in 30 s on a browser whose clock is 2 minutes fast: the server sees a negative time.
+    const res = await post({ formLoadedAt: Date.now() + 90_000 });
+    expect(res.statusCode).toBe(200);
+    expect(calls.some((c) => c.url.endsWith("/contacts/upsert"))).toBe(true);
+  });
+
+  it("still drops a submission made faster than a person can", async () => {
+    const res = await post({ formLoadedAt: Date.now() - 100 });
+    expect(res.statusCode).toBe(200);
+    expect(calls).toHaveLength(0);
+  });
+});
