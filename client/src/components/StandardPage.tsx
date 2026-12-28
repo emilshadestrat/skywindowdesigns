@@ -253,7 +253,7 @@ function ConsultCard({ sourcePage }: { sourcePage: string }) {
         <>
           <p className="font-[Fraunces,Georgia,serif] font-bold text-[1.0625rem] text-slate-900 mb-1">Get a Quote</p>
           <p className="text-[12.5px] text-slate-500 mb-4 leading-relaxed">We'll respond within one business day. No obligation.</p>
-          <form className="space-y-3" onSubmit={handleSubmit}>
+          <form method="post" className="space-y-3" onSubmit={handleSubmit}>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelCls} htmlFor="sc-first">First Name <span className="text-red-500">*</span></label>
