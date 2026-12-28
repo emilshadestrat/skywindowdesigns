@@ -265,7 +265,7 @@ export default function ContactPage() {
                   <p className="text-[14.5px] text-slate-500 mb-6">
                     This form does not schedule an appointment automatically.
                   </p>
-                  <form className="space-y-4" onSubmit={handleSubmit}>
+                  <form method="post" className="space-y-4" onSubmit={handleSubmit}>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label className={labelCls} htmlFor="firstName">First Name <span className="text-red-500">*</span></label>
