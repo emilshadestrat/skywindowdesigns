@@ -16,8 +16,10 @@ export function ConsultCard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const turnstile = useTurnstile();
-  // Captured once at mount — used server-side as a bot-timing signal alongside the honeypot.
-  const [formLoadedAt] = useState<number>(() => Date.now());
+  // When the page was opened — used server-side as a bot-timing signal alongside the honeypot.
+  // Not when React starts: on a slow phone a visitor may have typed everything by then, and the
+  // server drops a form sent within 3 seconds. (performance.timeOrigin is missing before Safari 15.)
+  const [formLoadedAt] = useState<number>(() => Math.floor(performance.timeOrigin) || Date.now());
   const inputCls = "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-shadow";
   const errCls = "text-[12px] text-red-600 mt-1";
   const labelCls = "block text-[12.5px] font-semibold text-slate-700 mb-1";
