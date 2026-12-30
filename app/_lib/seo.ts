@@ -1,5 +1,5 @@
 // Static App Router SEO helpers. Approved titles and descriptions come from the existing production data and components.
-import { CITY_PAGES, CONTACT, DESIGN_SERVICE_SLUGS, HOMEPAGE_FAQS, IMAGES, PAGES, type CityPageData, type PageData } from "@/lib/siteData";
+import { CITY_PAGES, CONTACT, DESIGN_SERVICE_SLUGS, HOMEPAGE_FAQS, IMAGES, PAGES, standardPageFaqs, type CityPageData, type PageData } from "@/lib/siteData";
 
 export const SITE_URL = "https://skywindowdesign.com";
 
@@ -80,6 +80,21 @@ export function serviceSchema(page: PageData) {
     description: page.meta,
     provider: businessReference,
     areaServed: { "@type": "City", name: "Orange Beach" },
+  };
+}
+
+// The StandardPage component builds this markup too, but passes it to <Seo>,
+// which returns null -- so product and service pages showed their questions
+// without FAQ markup. Built from the same list the page displays.
+export function standardFaqSchema(page: PageData) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: standardPageFaqs(page).map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
+    })),
   };
 }
 

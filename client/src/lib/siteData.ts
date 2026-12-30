@@ -592,6 +592,18 @@ export const PAGES: Record<string, PageData> = {
 };
 
 // Shared so the /design-services page and its structured data cannot drift apart.
+// The questions every product and service page shows in its FAQ section. One
+// list feeds both the visible accordion (StandardPage) and the FAQ markup the
+// server sends (app/_lib/seo.ts), so the two cannot drift apart.
+export function standardPageFaqs(data: PageData): { q: string; a: string }[] {
+  return [
+    { q: `What is included in a free consultation for ${data.schemaName}?`, a: "We discuss the room, compare product options, review measurements and confirm the project details. There is no obligation to purchase." },
+    { q: "How long does installation take?", a: "Installation time depends on the product, the number of windows and the scope of the project. We confirm the timeline before moving forward." },
+    { q: "Are motorized window treatments available?", a: "Motorized options may be available for selected shades and window-treatment systems. Compatibility depends on the selected shade, motor, hub and control platform." },
+    { q: "Do you serve areas outside Orange Beach, Alabama?", a: "Yes. Our service area includes Gulf Shores, Foley, Fairhope, Pensacola, Gulf Breeze and Navarre. Contact us to confirm service availability for your location." },
+  ];
+}
+
 export const DESIGN_SERVICE_SLUGS = [
   "wallpaper-interior-design",
   "commercial-window-treatments",
