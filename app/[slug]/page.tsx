@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StandardPageClient } from "../_components/LegacyPageClients";
 import { JsonLd } from "../_components/JsonLd";
-import { serviceSchema } from "../_lib/seo";
+import { serviceSchema, standardFaqSchema } from "../_lib/seo";
 import { PAGES } from "@/lib/siteData";
 
 export const dynamicParams = false;
@@ -27,5 +27,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function StandardRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!PAGES[slug]) notFound();
-  return <><JsonLd data={serviceSchema(PAGES[slug])} /><StandardPageClient pageKey={slug} /></>;
+  return <><JsonLd data={[serviceSchema(PAGES[slug]), standardFaqSchema(PAGES[slug])]} /><StandardPageClient pageKey={slug} /></>;
 }

@@ -7,7 +7,7 @@ import { Link } from "wouter";
 import { Layout } from "@/components/Layout";
 import { Seo } from "@/components/Seo";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { PAGES, CONTACT, PRODUCT_CARDS, IMAGES, PROCESS_STEPS, CITY_PAGES, type PageData } from "@/lib/siteData";
+import { PAGES, CONTACT, PRODUCT_CARDS, IMAGES, PROCESS_STEPS, CITY_PAGES, standardPageFaqs, type PageData } from "@/lib/siteData";
 import { humanCheckMessage, submitLead } from "@/lib/submitLead";
 import { TURNSTILE_TICK_MESSAGE, useTurnstile } from "@/hooks/useTurnstile";
 import { smsChoices } from "@/lib/smsConsent";
@@ -347,12 +347,7 @@ export function StandardPage({ pageKey }: { pageKey: string }) {
   const steps = PROCESS_STEPS.map((s) => ({ num: `0${s.num}`, title: s.title, body: s.body }));
 
   // FAQ items — answers aligned with approved copy in HOMEPAGE_FAQS and page sections
-  const faqs = [
-    { q: `What is included in a free consultation for ${data.schemaName}?`, a: "We discuss the room, compare product options, review measurements and confirm the project details. There is no obligation to purchase." },
-    { q: "How long does installation take?", a: "Installation time depends on the product, the number of windows and the scope of the project. We confirm the timeline before moving forward." },
-    { q: "Are motorized window treatments available?", a: "Motorized options may be available for selected shades and window-treatment systems. Compatibility depends on the selected shade, motor, hub and control platform." },
-    { q: "Do you serve areas outside Orange Beach, Alabama?", a: "Yes. Our service area includes Gulf Shores, Foley, Fairhope, Pensacola, Gulf Breeze and Navarre. Contact us to confirm service availability for your location." },
-  ];
+  const faqs = standardPageFaqs(data);
 
   // Build breadcrumb items from the page's breadcrumb data
   const breadcrumbItems = data.breadcrumb.map((b, i) => ({
